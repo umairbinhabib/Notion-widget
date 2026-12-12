@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion 3-in-1 Banner Widget</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Plus Jakarta Sans & Inter for soft, geometric Notion aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0F1E36',
+              900: '#162B4D',
+              800: '#1E3A5F',
+              700: '#2A4D7A',
+              500: '#4E729E',
+            },
+            pastel: {
+              bg: '#EEF5FC',
+              card: '#F7FBFF',
+              tile: '#E1ECF8',
+              tileHover: '#D4E4F5',
+              subtle: '#C9DDF2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: transparent;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      color: #162B4D;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Split-flap flip clock tile styling inspired by Notion gallery */
+    .flip-tile {
+      position: relative;
+      background: linear-gradient(180deg, #E4EFFB 0%, #DCE9F8 100%);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(22, 43, 77, 0.04);
+      overflow: hidden;
+    }
+
+    /* Subtle horizontal flip-card hinge line */
+    .flip-tile::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(22, 43, 77, 0.08);
+      pointer-events: none;
+    }
+
+    /* Soft tactile calculator keys */
+    .soft-key {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .soft-key:active {
+      transform: scale(0.94);
+    }
+
+    /* Custom minimal select arrow */
+    select.minimal-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23162B4D' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.55rem center;
+      background-size: 0.85rem;
+      padding-right: 1.75rem;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-3">
+  <!-- Unified Soft Pastel Banner Container with Navy Header -->
+  <div class="max-w-5xl mx-auto rounded-[20px] overflow-hidden bg-pastel-bg shadow-[0_6px_28px_rgba(22,43,77,0.06)]">
+
+    <!-- ========================================================== -->
+    <!-- SLEEK NAVY BLUE TOP HEADER BAR                             -->
+    <!-- ========================================================== -->
+    <header class="bg-navy-900 text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Title & Subtle Status -->
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sky-300/90"></span>
+        <span class="text-xs font-semibold tracking-[0.14em] uppercase text-sky-50">
+          Workspace Hub
+        </span>
+        <span id="headerDateSub" class="hidden sm:inline text-[11px] text-sky-200/75 font-normal pl-2 border-l border-white/15">
+          Saturday, Dec 12
+        </span>
+      </div>
+
+      <!-- Right Controls: Multi-Zone Quick Pills & 12H/24H Switch -->
+      <div class="flex items-center gap-2">
+        <!-- Quick Live Timezone Reference Badges -->
+        <div class="hidden lg:flex items-center gap-3 text-[11px] text-sky-100/85 bg-white/10 px-3 py-1 rounded-full">
+          <span><strong class="font-semibold text-white">ISB</strong> <span id="miniIsbTime">--:--</span></span>
+          <span class="opacity-30">•</span>
+          <span><strong class="font-semibold text-white">GMT</strong> <span id="miniGmtTime">--:--</span></span>
+          <span class="opacity-30">•</span>
+          <span><strong class="font-semibold text-white">US ET</strong> <span id="miniUsTime">--:--</span></span>
+        </div>
+
+        <!-- 12H / 24H Format Pill -->
+        <button
+          id="formatToggleBtn"
+          type="button"
+          title="Switch 12H / 24H"
+          class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/20 text-sky-50 transition cursor-pointer"
+        >
+          12H
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- 3-COLUMN HORIZONTAL NOTION BODY (LIGHT PASTEL BLUE)        -->
+    <!-- ========================================================== -->
+    <main class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+
+      <!-- ======================================================== -->
+      <!-- COLUMN 1 (LEFT): MINIMALIST PASTEL FLIP CLOCK            -->
+      <!-- ======================================================== -->
+      <section
+        aria-label="Flip Clock"
+        class="bg-pastel-card/85 rounded-2xl p-4 flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
+      >
+        <!-- Minimal Timezone Selector Header -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy-500">
+            Time
+          </span>
+          <select
+            id="timezoneSelect"
+            aria-label="Select Timezone"
+            class="minimal-select text-xs font-medium bg-pastel-tile/80 hover:bg-pastel-tile text-navy-900 rounded-full px-3 py-1 focus:outline-none transition cursor-pointer"
+          >
+            <option value="Asia/Karachi" selected>Islamabad (PKT)</option>
+            <option value="UTC">London (GMT)</option>
+            <option value="America/New_York">US Eastern (ET)</option>
+            <option value="America/Chicago">US Central (CT)</option>
+            <option value="America/Denver">US Mountain (MT)</option>
+            <option value="America/Los_Angeles">US Pacific (PT)</option>
+          </select>
+        </div>
+
+        <!-- Twin Split-Flap Flip Clock Tiles (Inspired by Image Card 1) -->
+        <div class="grid grid-cols-2 gap-3 my-auto py-1">
+          <!-- Hours Tile -->
+          <div class="flip-tile aspect-[1/1.02] flex items-center justify-center">
+            <span
+              id="flipHourDisplay"
+              class="font-display text-5xl sm:text-[52px] font-medium tracking-tight text-navy-800 select-none"
+            >
+              03
+            </span>
+          </div>
+
+          <!-- Minutes Tile with subtle AM/PM in bottom-right corner -->
+          <div class="flip-tile aspect-[1/1.02] flex items-center justify-center">
+            <span
+              id="flipMinuteDisplay"
+              class="font-display text-5xl sm:text-[52px] font-medium tracking-tight text-navy-800 select-none"
+            >
+              59
+            </span>
+            <span
+              id="ampmDisplay"
+              class="absolute bottom-2.5 right-3 text-[11px] font-semibold tracking-wider text-navy-500 uppercase select-none"
+            >
+              PM
+            </span>
+          </div>
+        </div>
+
+        <!-- Subtle Date & Seconds Footer -->
+        <div class="mt-2 pt-1 flex items-center justify-between text-[11px] text-navy-500 font-medium">
+          <span id="mainDateDisplay">Sat, Dec 12, 2026</span>
+          <span id="secondsPill" class="tabular-nums bg-pastel-tile/70 px-2 py-0.5 rounded-full text-navy-800">
+            00s
+          </span>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- COLUMN 2 (MIDDLE): AIRY SOFT-TILE CALCULATOR             -->
+      <!-- ======================================================== -->
+      <section
+        aria-label="Calculator"
+        tabindex="0"
+        id="calculatorCard"
+        class="bg-pastel-card/85 rounded-2xl p-4 flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)] focus:outline-none focus:ring-2 focus:ring-navy-800/20"
+      >
+        <!-- Airy Display Screen -->
+        <div class="bg-pastel-tile/65 rounded-xl px-3.5 py-2 mb-2.5 text-right">
+          <div id="calcHistory" class="text-[11px] text-navy-500 h-4 truncate tabular-nums">
+            &nbsp;
+          </div>
+          <div id="calcDisplay" class="text-2xl font-semibold text-navy-900 truncate tabular-nums tracking-tight">
+            0
+          </div>
+        </div>
+
+        <!-- Minimalist Borderless Keypad -->
+        <div class="grid grid-cols-4 gap-1.5 select-none">
+          <!-- Row 1 -->
+          <button type="button" data-action="clear" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-pastel-subtle/75 hover:bg-pastel-subtle text-navy-900 cursor-pointer">C</button>
+          <button type="button" data-action="backspace" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-pastel-tile/75 hover:bg-pastel-tileHover text-navy-800 cursor-pointer">⌫</button>
+          <button type="button" data-action="percent" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-pastel-tile/75 hover:bg-pastel-tileHover text-navy-800 cursor-pointer">%</button>
+          <button type="button" data-operator="/" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-navy-800/12 hover:bg-navy-800/20 text-navy-900 cursor-pointer">÷</button>
+
+          <!-- Row 2 -->
+          <button type="button" data-number="7" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">7</button>
+          <button type="button" data-number="8" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">8</button>
+          <button type="button" data-number="9" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">9</button>
+          <button type="button" data-operator="*" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-navy-800/12 hover:bg-navy-800/20 text-navy-900 cursor-pointer">×</button>
+
+          <!-- Row 3 -->
+          <button type="button" data-number="4" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">4</button>
+          <button type="button" data-number="5" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">5</button>
+          <button type="button" data-number="6" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">6</button>
+          <button type="button" data-operator="-" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-navy-800/12 hover:bg-navy-800/20 text-navy-900 cursor-pointer">−</button>
+
+          <!-- Row 4 -->
+          <button type="button" data-number="1" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">1</button>
+          <button type="button" data-number="2" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">2</button>
+          <button type="button" data-number="3" class="soft-key py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">3</button>
+          <button type="button" data-operator="+" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-navy-800/12 hover:bg-navy-800/20 text-navy-900 cursor-pointer">+</button>
+
+          <!-- Row 5 -->
+          <button type="button" data-number="0" class="soft-key col-span-2 py-1.5 rounded-xl text-xs font-medium bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">0</button>
+          <button type="button" data-action="decimal" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-white/90 hover:bg-pastel-tile/60 text-navy-900 cursor-pointer">.</button>
+          <button type="button" data-action="equals" class="soft-key py-1.5 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white cursor-pointer">=</button>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- COLUMN 3 (RIGHT): AIRY NOTION CALENDAR (IMAGE INSPIRED)  -->
+      <!-- ======================================================== -->
+      <section
+        aria-label="Calendar"
+        class="bg-pastel-card/85 rounded-2xl p-4 flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
+      >
+        <!-- Soft Pastel Month Banner (Inspired by Right Calendar Card in Image) -->
+        <div class="bg-pastel-tile/85 rounded-xl px-3 py-2 flex items-center justify-between mb-2">
+          <button
+            id="prevMonthBtn"
+            type="button"
+            aria-label="Previous Month"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-navy-700 hover:bg-white/70 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span id="calendarMonthYear" class="text-xs font-semibold tracking-[0.14em] uppercase text-navy-900">
+              DECEMBER
+            </span>
+            <span id="calendarYearSub" class="text-[11px] font-medium text-navy-500">
+              2026
+            </span>
+          </div>
+
+          <button
+            id="nextMonthBtn"
+            type="button"
+            aria-label="Next Month"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-navy-700 hover:bg-white/70 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Single-Letter Weekday Row (S M T W T F S) -->
+        <div class="grid grid-cols-7 text-center text-[10px] font-semibold tracking-widest text-navy-500 mb-1">
+          <div>S</div>
+          <div>M</div>
+          <div>T</div>
+          <div>W</div>
+          <div>T</div>
+          <div>F</div>
+          <div>S</div>
+        </div>
+
+        <!-- Unboxed Airy Days Grid with Circular Highlight -->
+        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-y-1 place-items-center my-auto">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Minimal Footer with Selected Date & Today Reset -->
+        <div class="mt-2 pt-1 flex items-center justify-between text-[11px] text-navy-500">
+          <span id="selectedDateLabel" class="font-medium truncate">Today · Dec 12</span>
+          <button
+            id="todayBtn"
+            type="button"
+            class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pastel-tile hover:bg-pastel-tileHover text-navy-800 transition cursor-pointer"
+          >
+            Today
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- INTERACTIVE WIDGET SCRIPT                                  -->
+  <!-- ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------
+       * 1. FLIP CLOCK & MULTI-TIMEZONE ENGINE
+       * ------------------------------------------------------------------ */
+      const timezoneSelect = document.getElementById('timezoneSelect');
+      const formatToggleBtn = document.getElementById('formatToggleBtn');
+      const flipHourDisplay = document.getElementById('flipHourDisplay');
+      const flipMinuteDisplay = document.getElementById('flipMinuteDisplay');
+      const ampmDisplay = document.getElementById('ampmDisplay');
+      const mainDateDisplay = document.getElementById('mainDateDisplay');
+      const headerDateSub = document.getElementById('headerDateSub');
+      const secondsPill = document.getElementById('secondsPill');
+      const miniIsbTime = document.getElementById('miniIsbTime');
+      const miniGmtTime = document.getElementById('miniGmtTime');
+      const miniUsTime = document.getElementById('miniUsTime');
+
+      let use24Hour = false;
+
+      formatToggleBtn.addEventListener('click', () => {
+        use24Hour = !use24Hour;
+        formatToggleBtn.textContent = use24Hour ? '24H' : '12H';
+        updateClocks();
+      });
+
+      timezoneSelect.addEventListener('change', updateClocks);
+
+      function getTimeParts(date, timeZone, is24h) {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: !is24h
+          }).formatToParts(date);
+
+          let hour = '00';
+          let minute = '00';
+          let second = '00';
+          let dayPeriod = '';
+
+          for (const p of parts) {
+            if (p.type === 'hour') hour = p.value;
+            if (p.type === 'minute') minute = p.value;
+            if (p.type === 'second') second = p.value;
+            if (p.type === 'dayPeriod') dayPeriod = p.value;
+          }
+
+          if (hour.length === 1) hour = '0' + hour;
+          return { hour, minute, second, dayPeriod };
+        } catch (e) {
+          return { hour: '--', minute: '--', second: '--', dayPeriod: '' };
+        }
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const zone = timezoneSelect.value;
+
+        const main = getTimeParts(now, zone, use24Hour);
+        flipHourDisplay.textContent = main.hour;
+        flipMinuteDisplay.textContent = main.minute;
+        secondsPill.textContent = `${main.second}s`;
+
+        if (use24Hour) {
+          ampmDisplay.style.display = 'none';
+        } else {
+          ampmDisplay.style.display = 'inline';
+          ampmDisplay.textContent = main.dayPeriod;
+        }
+
+        // Date display for selected timezone
+        try {
+          const dateText = new Intl.DateTimeFormat('en-US', {
+            timeZone: zone,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          }).format(now);
+          mainDateDisplay.textContent = dateText;
+          headerDateSub.textContent = dateText;
+        } catch (e) {
+          mainDateDisplay.textContent = now.toDateString();
+        }
+
+        // Header quick world times (ISB, GMT, US ET)
+        const isb = getTimeParts(now, 'Asia/Karachi', use24Hour);
+        const gmt = getTimeParts(now, 'UTC', use24Hour);
+        const usEt = getTimeParts(now, 'America/New_York', use24Hour);
+
+        miniIsbTime.textContent = use24Hour
+          ? `${isb.hour}:${isb.minute}`
+          : `${isb.hour}:${isb.minute} ${isb.dayPeriod}`;
+        miniGmtTime.textContent = use24Hour
+          ? `${gmt.hour}:${gmt.minute}`
+          : `${gmt.hour}:${gmt.minute} ${gmt.dayPeriod}`;
+        miniUsTime.textContent = use24Hour
+          ? `${usEt.hour}:${usEt.minute}`
+          : `${usEt.hour}:${usEt.minute} ${usEt.dayPeriod}`;
+      }
+
+      /* ------------------------------------------------------------------
+       * 2. SOFT-TILE CALCULATOR ENGINE
+       * ------------------------------------------------------------------ */
+      const calcDisplay = document.getElementById('calcDisplay');
+      const calcHistory = document.getElementById('calcHistory');
+      const calculatorCard = document.getElementById('calculatorCard');
+
+      let currentOperand = '0';
+      let previousOperand = '';
+      let currentOperator = null;
+      let shouldResetScreen = false;
+
+      function formatCalcNumber(numStr) {
+        if (numStr === 'Error') return 'Error';
+        if (numStr === '' || numStr === '-') return numStr || '0';
+        const parts = numStr.split('.');
+        const intPart = parseFloat(parts[0]);
+        if (isNaN(intPart)) return numStr;
+        const formattedInt = intPart.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        return parts.length > 1 ? `${formattedInt}.${parts[1]}` : formattedInt;
+      }
+
+      function updateCalcScreen() {
+        calcDisplay.textContent = formatCalcNumber(currentOperand);
+        if (currentOperator && previousOperand !== '') {
+          const symbols = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+          calcHistory.textContent = `${formatCalcNumber(previousOperand)} ${symbols[currentOperator] || currentOperator}`;
+        } else {
+          calcHistory.innerHTML = '&nbsp;';
+        }
+      }
+
+      function appendNumber(digit) {
+        if (currentOperand === 'Error' || shouldResetScreen) {
+          currentOperand = digit;
+          shouldResetScreen = false;
+        } else {
+          if (currentOperand.replace('-', '').replace('.', '').length >= 12) return;
+          currentOperand = currentOperand === '0' ? digit : currentOperand + digit;
+        }
+        updateCalcScreen();
+      }
+
+      function appendDecimal() {
+        if (currentOperand === 'Error' || shouldResetScreen) {
+          currentOperand = '0.';
+          shouldResetScreen = false;
+          updateCalcScreen();
+          return;
+        }
+        if (!currentOperand.includes('.')) {
+          currentOperand += '.';
+          updateCalcScreen();
+        }
+      }
+
+      function chooseOperator(op) {
+        if (currentOperand === 'Error') {
+          clearCalc();
+          return;
+        }
+        if (currentOperator !== null && !shouldResetScreen) {
+          compute();
+        }
+        previousOperand = currentOperand;
+        currentOperator = op;
+        shouldResetScreen = true;
+        updateCalcScreen();
+      }
+
+      function compute() {
+        if (currentOperator === null || previousOperand === '' || shouldResetScreen) return;
+        const a = parseFloat(previousOperand);
+        const b = parseFloat(currentOperand);
+        if (isNaN(a) || isNaN(b)) return;
+
+        let res;
+        if (currentOperator === '+') res = a + b;
+        else if (currentOperator === '-') res = a - b;
+        else if (currentOperator === '*') res = a * b;
+        else if (currentOperator === '/') {
+          if (b === 0) {
+            currentOperand = 'Error';
+            previousOperand = '';
+            currentOperator = null;
+            shouldResetScreen = true;
+            updateCalcScreen();
+            return;
+          }
+          res = a / b;
+        }
+
+        currentOperand = (Math.round(res * 1e10) / 1e10).toString();
+        currentOperator = null;
+        previousOperand = '';
+        shouldResetScreen = true;
+        updateCalcScreen();
+      }
+
+      function clearCalc() {
+        currentOperand = '0';
+        previousOperand = '';
+        currentOperator = null;
+        shouldResetScreen = false;
+        updateCalcScreen();
+      }
+
+      function backspace() {
+        if (currentOperand === 'Error' || shouldResetScreen) {
+          clearCalc();
+          return;
+        }
+        if (currentOperand.length <= 1 || (currentOperand.length === 2 && currentOperand.startsWith('-'))) {
+          currentOperand = '0';
+        } else {
+          currentOperand = currentOperand.slice(0, -1);
+        }
+        updateCalcScreen();
+      }
+
+      function percent() {
+        if (currentOperand === 'Error') return;
+        const val = parseFloat(currentOperand);
+        if (isNaN(val)) return;
+        currentOperand = (Math.round((val / 100) * 1e10) / 1e10).toString();
+        updateCalcScreen();
+      }
+
+      calculatorCard.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.number !== undefined) appendNumber(btn.dataset.number);
+          else if (btn.dataset.operator !== undefined) chooseOperator(btn.dataset.operator);
+          else if (btn.dataset.action === 'clear') clearCalc();
+          else if (btn.dataset.action === 'backspace') backspace();
+          else if (btn.dataset.action === 'percent') percent();
+          else if (btn.dataset.action === 'decimal') appendDecimal();
+          else if (btn.dataset.action === 'equals') compute();
+        });
+      });
+
+      calculatorCard.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') { e.preventDefault(); appendNumber(e.key); }
+        else if (e.key === '.') { e.preventDefault(); appendDecimal(); }
+        else if (['+', '-', '*', '/'].includes(e.key)) { e.preventDefault(); chooseOperator(e.key); }
+        else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); compute(); }
+        else if (e.key === 'Backspace') { e.preventDefault(); backspace(); }
+        else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') { e.preventDefault(); clearCalc(); }
+        else if (e.key === '%') { e.preventDefault(); percent(); }
+      });
+
+      /* ------------------------------------------------------------------
+       * 3. AIRY NOTION CALENDAR ENGINE (ISLAMABAD PKT SYNC)
+       * ------------------------------------------------------------------ */
+      const calendarMonthYear = document.getElementById('calendarMonthYear');
+      const calendarYearSub = document.getElementById('calendarYearSub');
+      const calendarDaysGrid = document.getElementById('calendarDaysGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const selectedDateLabel = document.getElementById('selectedDateLabel');
+
+      function getIslamabadToday() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Karachi',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        }).formatToParts(now);
+
+        let year = now.getFullYear();
+        let month = now.getMonth();
+        let day = now.getDate();
+
+        for (const p of parts) {
+          if (p.type === 'year') year = parseInt(p.value, 10);
+          if (p.type === 'month') month = parseInt(p.value, 10) - 1;
+          if (p.type === 'day') day = parseInt(p.value, 10);
+        }
+        return { year, month, day };
+      }
+
+      const initToday = getIslamabadToday();
+      let viewYear = initToday.year;
+      let viewMonth = initToday.month;
+      let selectedDate = { ...initToday };
+
+      const monthNames = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+
+      function renderCalendar() {
+        const today = getIslamabadToday();
+        calendarMonthYear.textContent = monthNames[viewMonth];
+        calendarYearSub.textContent = viewYear;
+        calendarDaysGrid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const spacer = document.createElement('div');
+          spacer.className = 'w-6 h-6';
+          calendarDaysGrid.appendChild(spacer);
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = day;
+
+          const isToday =
+            day === today.day &&
+            viewMonth === today.month &&
+            viewYear === today.year;
+
+          const isSelected =
+            day === selectedDate.day &&
+            viewMonth === selectedDate.month &&
+            viewYear === selectedDate.year;
+
+          // Circular Notion highlight style inspired by the right card in the image
+          let cls = 'w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition cursor-pointer ';
+          if (isToday) {
+            cls += 'bg-navy-900 text-white font-semibold shadow-2xs';
+          } else if (isSelected) {
+            cls += 'bg-pastel-tile text-navy-900 font-semibold ring-1 ring-navy-800/35';
+          } else {
+            cls += 'text-navy-800 hover:bg-pastel-tile/70 font-medium';
+          }
+
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            selectedDate = { year: viewYear, month: viewMonth, day };
+            renderCalendar();
+          });
+
+          calendarDaysGrid.appendChild(btn);
+        }
+
+        updateSelectedLabel();
+      }
+
+      function updateSelectedLabel() {
+        const today = getIslamabadToday();
+        const isToday =
+          selectedDate.day === today.day &&
+          selectedDate.month === today.month &&
+          selectedDate.year === today.year;
+
+        const d = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+        const text = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        selectedDateLabel.textContent = isToday ? `Today · ${text}` : `Selected · ${text}`;
+      }
+
+      prevMonthBtn.addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+
+      todayBtn.addEventListener('click', () => {
+        const today = getIslamabadToday();
+        viewYear = today.year;
+        viewMonth = today.month;
+        selectedDate = { ...today };
+        renderCalendar();
+      });
+
+      /* ------------------------------------------------------------------
+       * START WIDGET
+       * ------------------------------------------------------------------ */
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      updateCalcScreen();
+      renderCalendar();
+    })();
+  </script>
+</body>
+</html>
