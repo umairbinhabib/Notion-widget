@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notion Workspace Hub & Today's Schedule</title>
-  <!-- Load Tailwind CSS -->
+  <title>Notion Daily Command Widget</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Plus Jakarta Sans & Inter for soft, geometric Notion aesthetics -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -50,45 +48,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Split-flap flip clock tile styling */
-    .flip-tile {
-      position: relative;
-      background: linear-gradient(180deg, #E4EFFB 0%, #DCE9F8 100%);
-      border-radius: 16px;
-      box-shadow: 0 2px 10px rgba(22, 43, 77, 0.04);
-      overflow: hidden;
-    }
-
-    .flip-tile::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1px;
-      background: rgba(22, 43, 77, 0.08);
-      pointer-events: none;
-    }
-
-    /* Soft tactile calculator keys */
-    .soft-key {
-      transition: transform 0.12s ease, background-color 0.15s ease;
-    }
-    .soft-key:active {
-      transform: scale(0.94);
-    }
-
-    /* Custom minimal select arrow */
     select.minimal-select {
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23162B4D' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 0.55rem center;
-      background-size: 0.85rem;
-      padding-right: 1.75rem;
+      background-position: right 0.5rem center;
+      background-size: 0.8rem;
+      padding-right: 1.6rem;
     }
 
-    /* Today's Schedule Section Styling */
     .sched-status-dot {
       display: inline-flex;
       align-items: center;
@@ -107,22 +75,30 @@
     .sched-drawer.open {
       display: flex;
     }
+
+    /* Subtle scrollbar for scratchpad */
+    textarea::-webkit-scrollbar {
+      width: 5px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: #C9DDF2;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body class="p-2 sm:p-3">
-  <!-- Unified Soft Pastel Banner & Schedule Container -->
-  <div class="max-w-5xl mx-auto rounded-[20px] overflow-hidden bg-pastel-bg shadow-[0_6px_28px_rgba(22,43,77,0.06)]">
+  <div class="max-w-5xl mx-auto rounded-[20px] overflow-hidden bg-pastel-bg border border-[#D6E4F5] shadow-[0_6px_28px_rgba(22,43,77,0.06)]">
 
     <!-- ========================================================== -->
-    <!-- SLEEK NAVY BLUE TOP HEADER BAR                             -->
+    <!-- NAVY TOP HEADER BAR                                        -->
     <!-- ========================================================== -->
     <header class="bg-navy-900 text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="w-2 h-2 rounded-full bg-sky-300/90"></span>
         <span class="text-xs font-semibold tracking-[0.14em] uppercase text-sky-50">
-          Workspace Hub
+          Daily Workspace
         </span>
-        <span id="headerDateSub" class="hidden sm:inline text-[11px] text-sky-200/75 font-normal pl-2 border-l border-white/15">
+        <span id="headerDateSub" class="hidden sm:inline text-[11px] text-sky-200/80 font-normal pl-2 border-l border-white/15">
           Loading...
         </span>
       </div>
@@ -148,73 +124,659 @@
     </header>
 
     <!-- ========================================================== -->
-    <!-- TOP ROW: 3-COLUMN HORIZONTAL NOTION BODY                   -->
+    <!-- TOP 3-COLUMN GRID: CLOCK | CALENDAR | QUICK NOTES          -->
     <!-- ========================================================== -->
     <main class="p-4 sm:p-5 pb-3 sm:pb-4 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
 
-      <!-- COLUMN 1 (LEFT): MINIMALIST PASTEL FLIP CLOCK -->
+      <!-- ======================================================== -->
+      <!-- 1. LEFT: SMALL DIGITAL CLOCK + TIMEZONE CONVERTER        -->
+      <!-- ======================================================== -->
       <section
-        aria-label="Flip Clock"
-        class="bg-pastel-card/85 rounded-2xl p-4 flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
+        aria-label="Digital Clock and Timezone Converter"
+        class="bg-pastel-card/90 rounded-2xl p-4 border border-[#DCE8F6] flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
       >
+        <!-- Primary Zone Header -->
         <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy-500">
-            Time
+          <span class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-navy-500">
+            Digital Clock
           </span>
           <select
-            id="timezoneSelect"
-            aria-label="Select Timezone"
-            class="minimal-select text-xs font-medium bg-pastel-tile/80 hover:bg-pastel-tile text-navy-900 rounded-full px-3 py-1 focus:outline-none transition cursor-pointer"
+            id="primaryZoneSelect"
+            aria-label="Primary Timezone"
+            class="minimal-select text-[11px] font-medium bg-pastel-tile/85 hover:bg-pastel-tile text-navy-900 rounded-full px-2.5 py-1 focus:outline-none transition cursor-pointer"
           >
             <option value="Asia/Karachi" selected>Islamabad (PKT)</option>
+            <option value="Asia/Dubai">Dubai (GST)</option>
             <option value="UTC">London (GMT)</option>
             <option value="America/New_York">US Eastern (ET)</option>
             <option value="America/Chicago">US Central (CT)</option>
-            <option value="America/Denver">US Mountain (MT)</option>
             <option value="America/Los_Angeles">US Pacific (PT)</option>
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 my-auto py-1">
-          <div class="flip-tile aspect-[1/1.02] flex items-center justify-center">
-            <span
-              id="flipHourDisplay"
-              class="font-display text-5xl sm:text-[52px] font-medium tracking-tight text-navy-800 select-none"
-            >
-              03
+        <!-- Compact Digital Readout Box -->
+        <div class="bg-gradient-to-b from-[#E5F0FC] to-[#DCE9F8] rounded-xl px-4 py-3 text-center my-1 border border-[#D2E2F4]">
+          <div class="flex items-baseline justify-center gap-1.5">
+            <span id="digitalTimeMain" class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-navy-900 tabular-nums">
+              12:00
             </span>
-          </div>
-
-          <div class="flip-tile aspect-[1/1.02] flex items-center justify-center">
-            <span
-              id="flipMinuteDisplay"
-              class="font-display text-5xl sm:text-[52px] font-medium tracking-tight text-navy-800 select-none"
-            >
-              59
+            <span id="digitalSeconds" class="text-xs font-semibold text-navy-500 tabular-nums">
+              00
             </span>
-            <span
-              id="ampmDisplay"
-              class="absolute bottom-2.5 right-3 text-[11px] font-semibold tracking-wider text-navy-500 uppercase select-none"
-            >
+            <span id="digitalAmPm" class="text-xs font-bold text-navy-800 uppercase ml-0.5">
               PM
             </span>
           </div>
+          <div id="primaryDateText" class="text-[11px] font-medium text-navy-500 mt-1">
+            Loading date...
+          </div>
         </div>
 
-        <div class="mt-2 pt-1 flex items-center justify-between text-[11px] text-navy-500 font-medium">
-          <span id="mainDateDisplay">Loading...</span>
-          <span id="secondsPill" class="tabular-nums bg-pastel-tile/70 px-2 py-0.5 rounded-full text-navy-800">
-            00s
-          </span>
+        <!-- Timezone Converter Strip -->
+        <div class="mt-2 pt-2.5 border-t border-[#E1ECF8]">
+          <div class="flex items-center justify-between gap-1.5 mb-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.1em] text-navy-500">
+              Convert To
+            </span>
+            <select
+              id="convertZoneSelect"
+              aria-label="Convert to Timezone"
+              class="minimal-select text-[11px] font-medium bg-white border border-[#D6E4F5] text-navy-900 rounded-full px-2.5 py-0.5 focus:outline-none cursor-pointer"
+            >
+              <option value="America/New_York" selected>US Eastern (ET)</option>
+              <option value="America/Chicago">US Central (CT)</option>
+              <option value="America/Los_Angeles">US Pacific (PT)</option>
+              <option value="UTC">London (GMT)</option>
+              <option value="Europe/Berlin">Central Europe (CET)</option>
+              <option value="Asia/Dubai">Dubai (GST)</option>
+              <option value="Asia/Karachi">Islamabad (PKT)</option>
+              <option value="Asia/Tokyo">Tokyo (JST)</option>
+            </select>
+          </div>
+          <div class="bg-pastel-tile/65 rounded-lg px-3 py-1.5 flex items-center justify-between">
+            <span id="convertedDayDiff" class="text-[10.5px] font-medium text-navy-500">
+              Same day
+            </span>
+            <span id="convertedTimeReadout" class="text-xs font-bold text-navy-900 tabular-nums">
+              --:-- --
+            </span>
+          </div>
         </div>
       </section>
 
-      <!-- COLUMN 2 (MIDDLE): AIRY SOFT-TILE CALCULATOR -->
+      <!-- ======================================================== -->
+      <!-- 2. MIDDLE: COMPACT MONTHLY CALENDAR                      -->
+      <!-- ======================================================== -->
       <section
-        aria-label="Calculator"
-        tabindex="0"
-        id="calculatorCard"
-        class="bg-pastel-card/85 rounded-2xl p-4 flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)] focus:outline-none focus:ring-2 focus:ring-navy-800/20"
+        aria-label="Calendar"
+        class="bg-pastel-card/90 rounded-2xl p-4 border border-[#DCE8F6] flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
       >
-        <div class="bg-pastel-tile/65 rounded-xl px-3.5 py-2 mb-2.5 text-right">
-          <div id="calcHistory" class="text-
+        <div class="bg-pastel-tile/85 rounded-xl px-3 py-1.5 flex items-center justify-between mb-2">
+          <button
+            id="prevMonthBtn"
+            type="button"
+            aria-label="Previous Month"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-navy-700 hover:bg-white/75 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <span id="calendarMonthYear" class="text-xs font-bold tracking-[0.12em] uppercase text-navy-900">
+              DECEMBER
+            </span>
+            <span id="calendarYearSub" class="text-[11px] font-medium text-navy-500">
+              2026
+            </span>
+          </div>
+
+          <button
+            id="nextMonthBtn"
+            type="button"
+            aria-label="Next Month"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-navy-700 hover:bg-white/75 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[10px] font-semibold tracking-widest text-navy-500 mb-1">
+          <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+        </div>
+
+        <div id="calendarDaysGrid" class="grid grid-cols-7 gap-y-1 place-items-center my-auto"></div>
+
+        <div class="mt-2 pt-1.5 border-t border-[#E1ECF8] flex items-center justify-between text-[11px] text-navy-500">
+          <span id="selectedDateLabel" class="font-medium truncate">Today</span>
+          <button
+            id="todayBtn"
+            type="button"
+            class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pastel-tile hover:bg-pastel-tileHover text-navy-900 transition cursor-pointer"
+          >
+            Today
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- 3. RIGHT: PRIVATE SCRATCHPAD NOTE-TAKING SPACE           -->
+      <!-- ======================================================== -->
+      <section
+        aria-label="Quick Notes"
+        class="bg-pastel-card/90 rounded-2xl p-4 border border-[#DCE8F6] flex flex-col justify-between shadow-[0_2px_12px_rgba(22,43,77,0.03)]"
+      >
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-navy-500">
+              Quick Notes
+            </span>
+            <span id="noteSavedBadge" class="text-[10px] text-navy-500/80 font-medium">
+              • Saved
+            </span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button
+              id="copyNoteBtn"
+              type="button"
+              title="Copy notes"
+              class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-pastel-tile hover:bg-pastel-tileHover text-navy-800 transition cursor-pointer"
+            >
+              Copy
+            </button>
+            <button
+              id="clearNoteBtn"
+              type="button"
+              title="Clear notes"
+              class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-pastel-tile/60 hover:bg-pastel-subtle text-navy-700 transition cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="scratchpadInput"
+          placeholder="Jot down quick meeting notes, reminders, or tasks here... (saved privately in your browser)"
+          class="w-full flex-1 min-h-[135px] resize-none rounded-xl bg-white/90 border border-[#D6E4F5] focus:border-navy-800 p-3 text-xs leading-relaxed text-navy-900 placeholder:text-navy-500/60 outline-none transition"
+        ></textarea>
+
+        <div class="mt-2 pt-1.5 border-t border-[#E1ECF8] flex items-center justify-between text-[10.5px] text-navy-500">
+          <span>Stored locally on device</span>
+          <span id="noteCharCount" class="tabular-nums font-medium">0 chars</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- 4. BOTTOM FULL-WIDTH: TODAY'S GOOGLE CALENDAR EVENTS       -->
+    <!-- ========================================================== -->
+    <section aria-label="Today's Google Calendar Events" class="px-4 sm:px-5 pb-4 sm:pb-5">
+      <div class="bg-pastel-card/95 rounded-2xl overflow-hidden border border-[#D6E4F5] shadow-[0_2px_12px_rgba(22,43,77,0.03)]">
+        <!-- Navy Schedule Bar -->
+        <div class="bg-navy-900 text-white px-4 py-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">
+              📅
+            </div>
+            <div>
+              <h2 class="text-xs font-bold tracking-[0.08em] uppercase text-white leading-tight">
+                Today's Schedule
+              </h2>
+              <p id="schedDateLabel" class="text-[11px] text-sky-200/85">
+                Loading date...
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="schedRefreshBtn"
+              type="button"
+              title="Refresh events"
+              class="w-7 h-7 rounded-lg bg-white/12 hover:bg-white/22 text-white flex items-center justify-center text-xs transition cursor-pointer"
+            >
+              ↻
+            </button>
+            <button
+              id="schedSettingsBtn"
+              type="button"
+              title="Configure Google Apps Script URL"
+              class="w-7 h-7 rounded-lg bg-white/12 hover:bg-white/22 text-white flex items-center justify-center text-xs transition cursor-pointer"
+            >
+              ⚙
+            </button>
+            <span class="hidden sm:inline-block bg-white/12 text-sky-100 text-[10.5px] font-semibold px-2.5 py-1 rounded-full">
+              PKT / Islamabad
+            </span>
+          </div>
+        </div>
+
+        <!-- Collapsible Private Google Apps Script URL Drawer -->
+        <div id="schedSettingsDrawer" class="sched-drawer bg-[#E4EFFB] px-4 py-3 border-b border-[#D6E4F5] flex-col gap-2">
+          <label for="schedFeedUrl" class="text-[11px] font-semibold text-navy-900">
+            Google Apps Script Web App URL (saved locally in your browser only):
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="url"
+              id="schedFeedUrl"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 px-3 py-1.5 rounded-lg border border-[#B8D0EC] text-xs bg-white text-navy-900 outline-none focus:border-navy-800"
+            />
+            <button
+              type="button"
+              id="schedSaveBtn"
+              class="bg-navy-900 hover:bg-navy-800 text-white rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer"
+            >
+              Save & Load
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Sub-bar -->
+        <div class="px-4 py-2 flex items-center justify-between text-[11px] text-navy-500 border-b border-[#D6E4F5]">
+          <span id="schedSummaryPill" class="bg-pastel-tile text-navy-900 font-semibold px-2.5 py-0.5 rounded-full">
+            0 Events
+          </span>
+          <span id="schedStatusText" class="sched-status-dot">
+            Ready
+          </span>
+        </div>
+
+        <!-- Chronological Events List -->
+        <div id="schedEventsList" class="p-3 sm:p-4 flex flex-col gap-2">
+          <div class="text-center py-5 text-navy-500 text-xs">
+            Click the <strong>⚙</strong> icon above to paste your Google Apps Script URL.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------
+       * 1. DIGITAL CLOCK & TIMEZONE CONVERTER
+       * ------------------------------------------------------------------ */
+      const primaryZoneSelect = document.getElementById('primaryZoneSelect');
+      const convertZoneSelect = document.getElementById('convertZoneSelect');
+      const formatToggleBtn = document.getElementById('formatToggleBtn');
+      const digitalTimeMain = document.getElementById('digitalTimeMain');
+      const digitalSeconds = document.getElementById('digitalSeconds');
+      const digitalAmPm = document.getElementById('digitalAmPm');
+      const primaryDateText = document.getElementById('primaryDateText');
+      const convertedTimeReadout = document.getElementById('convertedTimeReadout');
+      const convertedDayDiff = document.getElementById('convertedDayDiff');
+      const headerDateSub = document.getElementById('headerDateSub');
+      const miniIsbTime = document.getElementById('miniIsbTime');
+      const miniGmtTime = document.getElementById('miniGmtTime');
+      const miniUsTime = document.getElementById('miniUsTime');
+
+      let use24Hour = false;
+
+      formatToggleBtn.addEventListener('click', () => {
+        use24Hour = !use24Hour;
+        formatToggleBtn.textContent = use24Hour ? '24H' : '12H';
+        updateClocks();
+      });
+
+      primaryZoneSelect.addEventListener('change', updateClocks);
+      convertZoneSelect.addEventListener('change', updateClocks);
+
+      function getTimeParts(date, timeZone, is24h) {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: !is24h
+          }).formatToParts(date);
+
+          let hour = '00', minute = '00', second = '00', dayPeriod = '';
+          for (const p of parts) {
+            if (p.type === 'hour') hour = p.value;
+            if (p.type === 'minute') minute = p.value;
+            if (p.type === 'second') second = p.value;
+            if (p.type === 'dayPeriod') dayPeriod = p.value;
+          }
+          if (hour.length === 1) hour = '0' + hour;
+          return { hour, minute, second, dayPeriod };
+        } catch (e) {
+          return { hour: '--', minute: '--', second: '--', dayPeriod: '' };
+        }
+      }
+
+      function getShortDateKey(date, timeZone) {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(date);
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const pZone = primaryZoneSelect.value;
+        const cZone = convertZoneSelect.value;
+
+        const main = getTimeParts(now, pZone, use24Hour);
+        digitalTimeMain.textContent = `${main.hour}:${main.minute}`;
+        digitalSeconds.textContent = main.second;
+        if (use24Hour) {
+          digitalAmPm.style.display = 'none';
+        } else {
+          digitalAmPm.style.display = 'inline';
+          digitalAmPm.textContent = main.dayPeriod;
+        }
+
+        const dateFormatted = new Intl.DateTimeFormat('en-US', {
+          timeZone: pZone,
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        }).format(now);
+        primaryDateText.textContent = dateFormatted;
+        headerDateSub.textContent = dateFormatted;
+
+        // Timezone Converter Calculation
+        const conv = getTimeParts(now, cZone, use24Hour);
+        convertedTimeReadout.textContent = use24Hour
+          ? `${conv.hour}:${conv.minute}`
+          : `${conv.hour}:${conv.minute} ${conv.dayPeriod}`;
+
+        const pDay = getShortDateKey(now, pZone);
+        const cDay = getShortDateKey(now, cZone);
+        if (pDay === cDay) {
+          convertedDayDiff.textContent = 'Same day';
+        } else {
+          const convShortDate = new Intl.DateTimeFormat('en-US', {
+            timeZone: cZone,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric'
+          }).format(now);
+          convertedDayDiff.textContent = convShortDate;
+        }
+
+        // Top bar mini world clocks
+        const isb = getTimeParts(now, 'Asia/Karachi', use24Hour);
+        const gmt = getTimeParts(now, 'UTC', use24Hour);
+        const usEt = getTimeParts(now, 'America/New_York', use24Hour);
+        miniIsbTime.textContent = use24Hour ? `${isb.hour}:${isb.minute}` : `${isb.hour}:${isb.minute} ${isb.dayPeriod}`;
+        miniGmtTime.textContent = use24Hour ? `${gmt.hour}:${gmt.minute}` : `${gmt.hour}:${gmt.minute} ${gmt.dayPeriod}`;
+        miniUsTime.textContent = use24Hour ? `${usEt.hour}:${usEt.minute}` : `${usEt.hour}:${usEt.minute} ${usEt.dayPeriod}`;
+      }
+
+      /* ------------------------------------------------------------------
+       * 2. MONTHLY CALENDAR (ISLAMABAD PKT SYNC)
+       * ------------------------------------------------------------------ */
+      const calendarMonthYear = document.getElementById('calendarMonthYear');
+      const calendarYearSub = document.getElementById('calendarYearSub');
+      const calendarDaysGrid = document.getElementById('calendarDaysGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const selectedDateLabel = document.getElementById('selectedDateLabel');
+
+      function getIslamabadToday() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Karachi',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        }).formatToParts(now);
+
+        let year = now.getFullYear(), month = now.getMonth(), day = now.getDate();
+        for (const p of parts) {
+          if (p.type === 'year') year = parseInt(p.value, 10);
+          if (p.type === 'month') month = parseInt(p.value, 10) - 1;
+          if (p.type === 'day') day = parseInt(p.value, 10);
+        }
+        return { year, month, day };
+      }
+
+      const initToday = getIslamabadToday();
+      let viewYear = initToday.year;
+      let viewMonth = initToday.month;
+      let selectedDate = { ...initToday };
+
+      const monthNames = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+
+      function renderCalendar() {
+        const today = getIslamabadToday();
+        calendarMonthYear.textContent = monthNames[viewMonth];
+        calendarYearSub.textContent = viewYear;
+        calendarDaysGrid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) {
+          const spacer = document.createElement('div');
+          spacer.className = 'w-6 h-6';
+          calendarDaysGrid.appendChild(spacer);
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = day;
+
+          const isToday = day === today.day && viewMonth === today.month && viewYear === today.year;
+          const isSelected = day === selectedDate.day && viewMonth === selectedDate.month && viewYear === selectedDate.year;
+
+          let cls = 'w-6 h-6 rounded-full text-[11px] flex items-center justify-center transition cursor-pointer ';
+          if (isToday) {
+            cls += 'bg-navy-900 text-white font-semibold';
+          } else if (isSelected) {
+            cls += 'bg-pastel-tile text-navy-900 font-semibold ring-1 ring-navy-800/35';
+          } else {
+            cls += 'text-navy-800 hover:bg-pastel-tile/70 font-medium';
+          }
+
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            selectedDate = { year: viewYear, month: viewMonth, day };
+            renderCalendar();
+          });
+
+          calendarDaysGrid.appendChild(btn);
+        }
+
+        const isSelToday = selectedDate.day === today.day && selectedDate.month === today.month && selectedDate.year === today.year;
+        const d = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+        const text = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        selectedDateLabel.textContent = isSelToday ? `Today · ${text}` : `Selected · ${text}`;
+      }
+
+      prevMonthBtn.addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+
+      todayBtn.addEventListener('click', () => {
+        const today = getIslamabadToday();
+        viewYear = today.year;
+        viewMonth = today.month;
+        selectedDate = { ...today };
+        renderCalendar();
+      });
+
+      /* ------------------------------------------------------------------
+       * 3. PRIVATE SCRATCHPAD NOTES (LOCALSTORAGE ONLY)
+       * ------------------------------------------------------------------ */
+      const NOTE_STORAGE_KEY = 'notion_daily_scratchpad_v1';
+      const scratchpadInput = document.getElementById('scratchpadInput');
+      const noteCharCount = document.getElementById('noteCharCount');
+      const noteSavedBadge = document.getElementById('noteSavedBadge');
+      const copyNoteBtn = document.getElementById('copyNoteBtn');
+      const clearNoteBtn = document.getElementById('clearNoteBtn');
+
+      function loadNote() {
+        const saved = localStorage.getItem(NOTE_STORAGE_KEY) || '';
+        scratchpadInput.value = saved;
+        noteCharCount.textContent = `${saved.length} chars`;
+      }
+
+      scratchpadInput.addEventListener('input', () => {
+        const val = scratchpadInput.value;
+        localStorage.setItem(NOTE_STORAGE_KEY, val);
+        noteCharCount.textContent = `${val.length} chars`;
+        noteSavedBadge.textContent = '• Saved';
+      });
+
+      copyNoteBtn.addEventListener('click', async () => {
+        if (!scratchpadInput.value) return;
+        try {
+          await navigator.clipboard.writeText(scratchpadInput.value);
+          copyNoteBtn.textContent = 'Copied!';
+          setTimeout(() => { copyNoteBtn.textContent = 'Copy'; }, 1500);
+        } catch (e) {}
+      });
+
+      clearNoteBtn.addEventListener('click', () => {
+        scratchpadInput.value = '';
+        localStorage.removeItem(NOTE_STORAGE_KEY);
+        noteCharCount.textContent = '0 chars';
+      });
+
+      /* ------------------------------------------------------------------
+       * 4. TODAY'S GOOGLE CALENDAR EVENTS
+       * ------------------------------------------------------------------ */
+      const FEED_STORAGE_KEY = 'notion_gcal_feed_url';
+      const schedDateLabel = document.getElementById('schedDateLabel');
+      const schedEventsList = document.getElementById('schedEventsList');
+      const schedSummaryPill = document.getElementById('schedSummaryPill');
+      const schedStatusText = document.getElementById('schedStatusText');
+      const schedDrawer = document.getElementById('schedSettingsDrawer');
+      const schedFeedInput = document.getElementById('schedFeedUrl');
+
+      function updateScheduleDate() {
+        const now = new Date();
+        schedDateLabel.textContent = now.toLocaleDateString('en-US', {
+          timeZone: 'Asia/Karachi',
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      document.getElementById('schedSettingsBtn').addEventListener('click', () => {
+        schedDrawer.classList.toggle('open');
+      });
+
+      document.getElementById('schedSaveBtn').addEventListener('click', () => {
+        const url = schedFeedInput.value.trim();
+        if (!url) return;
+        localStorage.setItem(FEED_STORAGE_KEY, url);
+        schedDrawer.classList.remove('open');
+        loadScheduleEvents();
+      });
+
+      document.getElementById('schedRefreshBtn').addEventListener('click', loadScheduleEvents);
+
+      async function loadScheduleEvents() {
+        updateScheduleDate();
+        const savedUrl = localStorage.getItem(FEED_STORAGE_KEY);
+        if (!savedUrl) {
+          schedDrawer.classList.add('open');
+          schedStatusText.textContent = 'Awaiting URL';
+          return;
+        }
+
+        schedFeedInput.value = savedUrl;
+        schedStatusText.textContent = 'Syncing...';
+
+        try {
+          const res = await fetch(savedUrl);
+          const json = await res.json();
+          const events = json.events || [];
+          renderScheduleEvents(events);
+          schedStatusText.textContent = 'Connected to Google Calendar';
+        } catch (err) {
+          schedStatusText.textContent = 'Connection error';
+          schedEventsList.innerHTML = `<div class="text-center py-5 text-navy-500 text-xs">Could not load events. Check that your Apps Script deployment access is set to <strong>Anyone</strong>.</div>`;
+        }
+      }
+
+      function renderScheduleEvents(events) {
+        const now = new Date();
+        if (!events.length) {
+          schedSummaryPill.textContent = '0 Events • Clear Day';
+          schedEventsList.innerHTML = `<div class="text-center py-5 text-navy-500 text-xs">No meetings scheduled for today.</div>`;
+          return;
+        }
+
+        let remaining = 0;
+        schedEventsList.innerHTML = '';
+
+        events.forEach(ev => {
+          const start = new Date(ev.startIso);
+          const end = new Date(ev.endIso);
+          const isNow = !ev.isAllDay && now >= start && now <= end;
+          const isPast = !ev.isAllDay && now > end;
+          if (!isPast) remaining++;
+
+          const card = document.createElement('div');
+          card.className = isNow
+            ? 'bg-white border-[1.5px] border-navy-900 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_3px_10px_rgba(22,43,77,0.08)]'
+            : `bg-[#F8FBFF] border border-[#D6E4F5] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${isPast ? 'opacity-60' : ''}`;
+
+          const timeLabel = ev.isAllDay ? 'All Day' : `${ev.start} – ${ev.end}`;
+          const meetHtml = ev.meetLink
+            ? `<a class="text-navy-700 font-semibold bg-pastel-tile px-2 py-0.5 rounded-md text-[11px] hover:underline" href="${ev.meetLink}" target="_blank" rel="noopener">Join Meet ↗</a>`
+            : '';
+          const locHtml = ev.location && !ev.meetLink ? `<span>📍 ${ev.location}</span>` : '';
+
+          card.innerHTML = `
+            <div>
+              <span class="inline-block bg-pastel-tile text-navy-900 text-[10.5px] font-semibold px-2 py-0.5 rounded-md mb-1">${timeLabel}</span>
+              <div class="text-xs sm:text-[13px] font-semibold text-navy-900">${ev.title}</div>
+              ${(meetHtml || locHtml) ? `<div class="text-[11px] text-navy-500 mt-1 flex items-center gap-2">${meetHtml}${locHtml}</div>` : ''}
+            </div>
+            <div>
+              ${isNow ? `<span class="bg-navy-900 text-white text-[10.5px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap">● Happening Now</span>` : (isPast ? `<span class="text-navy-500 text-xs font-semibold">✓</span>` : '')}
+            </div>
+          `;
+          schedEventsList.appendChild(card);
+        });
+
+        schedSummaryPill.textContent = `${events.length} Event${events.length === 1 ? "" : "s"} • ${remaining} Remaining`;
+      }
+
+      /* ------------------------------------------------------------------
+       * START ALL MODULES
+       * ------------------------------------------------------------------ */
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      renderCalendar();
+      loadNote();
+      loadScheduleEvents();
+      setInterval(loadScheduleEvents, 5 * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
